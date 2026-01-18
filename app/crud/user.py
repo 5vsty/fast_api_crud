@@ -16,3 +16,19 @@ async def create_user(db:AsyncSession, user: UserCreate):
     await db.commit() #Lưu vào db
     await db.refresh(db_user) # để lấy id vừa sinh
     return db_user
+
+async def increment_login_fail(db:AsyncSession, user: User) -> User:
+    current_count = user.access_failed_count or 0
+    new_count = current_count + 1
+
+    user.access_failed_count = new_count
+    if new_count == 5:
+        user.is_lock = True
+
+    await db.commit() #Lưu vào db
+    return user
+
+async def reset_access_failed_count(db:AsyncSession, user: User) -> User:
+    user.access_failed_count = 0
+    await db.commit() #Lưu vào db
+    return user
